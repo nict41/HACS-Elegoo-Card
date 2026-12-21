@@ -67,6 +67,12 @@ function makeHass(scenario) {
     add(`sensor.${P}_a${i}_name`, `a${i}_name`, names[i-1]);
     add(`sensor.${P}_a${i}_attributes`, `a${i}_attributes`, i === 2 ? "PETG" : "PLA", { brand: "Elegoo", diameter: 1.75, nozzle_temp_range: "200-230°C" });
   }
+  // Spool tracker: A1 unknown, A2 full-ish, A3 low, A4 empty.
+  const rem = [null, 820, 150, 0];
+  for (let i = 1; i <= 4; i++) {
+    add(`sensor.${P}_a${i}_remaining`, `a${i}_remaining`, rem[i-1] === null ? "unknown" : rem[i-1],
+      { spool_weight: rem[i-1] === null ? null : 1000, unit_of_measurement: "g" });
+  }
   const serviceCalls = [];
   return {
     hass: {
@@ -151,6 +157,13 @@ for (const scenario of ["idle", "printing", "paused", "error", "offline"]) {
   const activeChips = Array.from(sr.querySelectorAll('.chip[data-active="true"]'));
   ok(`${scenario}: exactly the summary chip + slot A2 are active`, activeChips.length === 2, JSON.stringify(activeChips.map((c) => c.textContent.trim())));
   ok(`${scenario}: active chip is A2`, activeChips.some((c) => c.textContent.includes("A2")));
+  const levelChips = Array.from(sr.querySelectorAll(".chip[data-level]"));
+  ok(`${scenario}: four slot chips carry a spool level`, levelChips.length === 4, levelChips.length);
+  ok(`${scenario}: spool tones`, levelChips.map((c) => c.dataset.level).join() === "unknown,ok,low,empty", levelChips.map((c) => c.dataset.level).join());
+  ok(`${scenario}: A2 shows 820 g at 82%`, levelChips[1].textContent.includes("820 g") && levelChips[1].style.getPropertyValue("--level") === "82.0%", levelChips[1].outerHTML);
+  ok(`${scenario}: A4 says empty`, levelChips[3].textContent.includes("empty"));
+  ok(`${scenario}: chip opens remaining sensor`, levelChips[2].dataset.entity === `sensor.${P}_a3_remaining`, levelChips[2].dataset.entity);
+  ok(`${scenario}: loaded chip shows active spool grams`, activeChips[0].textContent.includes("820 g"), activeChips[0].textContent);
 
   // unavailable buttons must be disabled, not missing
   const pauseBtn = Array.from(sr.querySelectorAll("button")).find((b) => b.textContent.includes("Pause"));
