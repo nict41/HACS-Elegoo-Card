@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-21
+
+### Added
+
+- Filament slot chips show how much filament is left on each spool when the
+  integration has the spool tracker (`aN_remaining` sensors, fork 2.12.3.5+):
+  grams in the chip plus a level bar along its bottom edge, amber under 200 g,
+  red under 75 g, dashed when the spool's amount is not known yet, and "empty"
+  for an empty slot. Tapping a chip opens the remaining sensor. The "Loaded"
+  chip shows the grams left on the active spool. Cards without the tracker are
+  unchanged.
+
 ## [1.1.2] - 2026-09-16
 
 ### Fixed
@@ -71,7 +83,8 @@ First tagged release.
 - Test suite covering entity resolution and jsdom rendering, and a Playwright
   tool that regenerates the README screenshots from the shipped card.
 
-[Unreleased]: https://github.com/nict41/HACS-Elegoo-Card/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/nict41/HACS-Elegoo-Card/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/nict41/HACS-Elegoo-Card/releases/tag/v1.2.0
 [1.1.2]: https://github.com/nict41/HACS-Elegoo-Card/releases/tag/v1.1.2
 [1.1.1]: https://github.com/nict41/HACS-Elegoo-Card/releases/tag/v1.1.1
 [1.1.0]: https://github.com/nict41/HACS-Elegoo-Card/releases/tag/v1.1.0

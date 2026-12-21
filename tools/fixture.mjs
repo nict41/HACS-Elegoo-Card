@@ -79,6 +79,13 @@ export function buildHass(scenario, media = {}) {
     add(`sensor.${P}_a${i}_name`, `a${i}_name`, names[i - 1]);
     add(`sensor.${P}_a${i}_attributes`, `a${i}_attributes`, types[i - 1], { brand: "Elegoo", diameter: 1.75 });
   }
+  // Spool tracker: grams left per slot (null = not set yet).
+  const remaining = [640, 182, null, 905];
+  for (let i = 1; i <= 4; i++) {
+    const g = remaining[i - 1];
+    add(`sensor.${P}_a${i}_remaining`, `a${i}_remaining`, g === null ? "unknown" : g,
+      { spool_weight: g === null ? null : 1000, unit_of_measurement: "g" });
+  }
 
   return {
     states,

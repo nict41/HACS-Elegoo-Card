@@ -10,7 +10,7 @@
  * @license MIT
  */
 
-const CARD_VERSION = "1.1.2";
+const CARD_VERSION = "1.2.0";
 
 /* ===========================================================================
  * ENTITY RESOLUTION TABLE
@@ -117,6 +117,8 @@ for (let i = 1; i <= 4; i++) {
   KEY_DEFS["a" + i + "_color"] = { domain: "sensor", names: ["a" + i + "_color"] };
   KEY_DEFS["a" + i + "_name"] = { domain: "sensor", names: ["a" + i + "_name"] };
   KEY_DEFS["a" + i + "_attributes"] = { domain: "sensor", names: ["a" + i + "_attributes"] };
+  // Spool tracker (integration fork 2.12.3.5+): grams left on the slot's spool.
+  KEY_DEFS["a" + i + "_remaining"] = { domain: "sensor", names: ["a" + i + "_remaining"] };
 }
 
 const INTEGRATION_DOMAIN = "elegoo_printer";
@@ -703,6 +705,38 @@ const CARD_STYLES = `
     background: var(--swatch-color, transparent);
   }
   .chip-sub { color: var(--secondary-text-color); }
+  /* spool level (spool tracker): grams + a bar along the chip's bottom edge */
+  .chip[data-level] {
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 6px;
+  }
+  .chip[data-level]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: var(--level, 0%);
+    background: var(--success-color, #43a047);
+    border-radius: 0 2px 2px 0;
+  }
+  .chip[data-level="low"]::after { background: var(--warning-color, #ffa600); }
+  .chip[data-level="out"]::after { background: var(--error-color, #db4437); }
+  .chip[data-level="unknown"]::after {
+    background: repeating-linear-gradient(90deg,
+      var(--secondary-text-color) 0 4px, transparent 4px 8px);
+    opacity: 0.5;
+  }
+  .chip-level {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    margin-left: 2px;
+  }
+  .chip-level[data-tone="low"] { color: var(--warning-color, #ffa600); }
+  .chip-level[data-tone="out"] { color: var(--error-color, #db4437); }
+  .chip-level[data-tone="unknown"],
+  .chip-level[data-tone="empty"] { color: var(--secondary-text-color); font-weight: 400; }
   .chip-lead {
     font-size: 0.66rem;
     text-transform: uppercase;
@@ -1697,6 +1731,31 @@ class ElegooPrinterCard extends HTMLElement {
     return null;
   }
 
+  /**
+   * Spool level for slot i from the spool tracker's "aN_remaining" sensor:
+   * { grams, pct, tone } or null when the integration has no tracker.
+   * grams is null when the spool's amount is not known yet.
+   */
+  _spoolLevel(i) {
+    // Not _has(): "unknown" is a real answer here (spool amount not set yet).
+    const st = this._st("a" + i + "_remaining");
+    if (!st || st.state === "unavailable") return null;
+    const attrs = st.attributes || {};
+    const grams = isUsable(st) ? Number(st.state) : NaN;
+    if (!Number.isFinite(grams)) return { grams: null, pct: null, tone: "unknown" };
+    const weight = Number(attrs.spool_weight);
+    const pct = weight > 0 ? Math.max(0, Math.min(100, (grams / weight) * 100)) : null;
+    const tone = grams <= 0 ? "empty" : grams < 75 ? "out" : grams < 200 ? "low" : "ok";
+    return { grams, pct, tone };
+  }
+
+  _levelText(level) {
+    if (!level) return "";
+    if (level.grams === null) return '<span class="chip-level" data-tone="unknown">not set</span>';
+    return '<span class="chip-level" data-tone="' + level.tone + '">' +
+      esc(String(Math.round(level.grams))) + " g</span>";
+  }
+
   _renderFilament() {
     const activeState = this._st("active_filament_color");
     const activeColor = isUsable(activeState) ? safeColor(activeState.state) : null;
@@ -1730,6 +1789,7 @@ class ElegooPrinterCard extends HTMLElement {
           esc(activeColor || "transparent") +
           '"></span><span class="chip-lead">Loaded</span> ' + esc(trayLabel) +
           (activeSlot !== null && slotName ? ' <span class="chip-sub">A' + activeSlot + "</span>" : "") +
+          (activeSlot !== null ? this._levelText(this._spoolLevel(activeSlot)) : "") +
           "</span></div>"
       );
     }
@@ -1746,12 +1806,22 @@ class ElegooPrinterCard extends HTMLElement {
       const type = this._has(typeKey) ? this._st(typeKey).state : null;
       if (!color && !name && !type) continue;
 
-      const entityId = this._entities[nameKey] || this._entities[typeKey] || this._entities[colorKey];
+      const level = this._spoolLevel(i);
+      const entityId =
+        (level && this._entities["a" + i + "_remaining"]) ||
+        this._entities[nameKey] || this._entities[typeKey] || this._entities[colorKey];
+      // Level bar along the bottom of the chip; a dashed bar when unknown.
+      const levelAttrs = level
+        ? ' data-level="' + level.tone + '" style="--level:' +
+          (level.pct === null ? (level.grams === null ? 100 : 0) : level.pct.toFixed(1)) + '%"'
+        : "";
       slotChips.push(
-        '<span class="chip" data-active="' + (activeSlot === i) + '"' +
+        '<span class="chip" data-active="' + (activeSlot === i) + '"' + levelAttrs +
         (entityId ? ' data-action="more-info" data-entity="' + esc(entityId) + '"' : "") +
         '><span class="swatch" style="--swatch-color:' + esc(color || "transparent") + '"></span>' +
-        "A" + i + ' <span class="chip-sub">' + esc(name || type || "empty") + "</span></span>"
+        "A" + i + ' <span class="chip-sub">' + esc(name || type || "empty") + "</span>" +
+        (level && level.tone === "empty" ? '<span class="chip-level" data-tone="empty">empty</span>' : this._levelText(level)) +
+        "</span>"
       );
     }
     if (slotChips.length) {
