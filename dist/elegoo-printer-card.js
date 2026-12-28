@@ -10,7 +10,7 @@
  * @license MIT
  */
 
-const CARD_VERSION = "1.2.0";
+const CARD_VERSION = "1.2.1";
 
 /* ===========================================================================
  * ENTITY RESOLUTION TABLE
@@ -1708,25 +1708,26 @@ class ElegooPrinterCard extends HTMLElement {
   /**
    * Which A-slot is loaded.
    *
-   * active_tray_id is the raw AMS TrayId string (the integration only filters
-   * out CC1's "-1" idle marker), so it is not guaranteed to be a 1-4 slot
-   * number. Use it when it plainly is one, otherwise fall back to matching the
-   * active colour against the slot colours.
+   * active_tray_id is the raw Canvas TrayId, counted from 0: "00" is A1 and
+   * "03" is A4. Without a usable id, fall back to the active colour, but only
+   * when exactly one slot has it: two black spools cannot be told apart.
    */
   _activeSlot(activeColor) {
     const trayState = this._st("active_tray_id");
     if (isUsable(trayState)) {
       const parsed = parseInt(trayState.state, 10);
-      if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 4) return parsed;
+      if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 3) return parsed + 1;
     }
     if (activeColor) {
       const wanted = activeColor.toLowerCase();
+      const matches = [];
       for (let i = 1; i <= 4; i++) {
         const slotColor = this._has("a" + i + "_color")
           ? safeColor(this._st("a" + i + "_color").state)
           : null;
-        if (slotColor && slotColor.toLowerCase() === wanted) return i;
+        if (slotColor && slotColor.toLowerCase() === wanted) matches.push(i);
       }
+      if (matches.length === 1) return matches[0];
     }
     return null;
   }
@@ -1776,7 +1777,7 @@ class ElegooPrinterCard extends HTMLElement {
         detail ||
         (activeSlot !== null
           ? "Slot A" + activeSlot
-          : this._has("active_tray_id")
+          : isUsable(this._st("active_tray_id"))
             ? "Tray " + this._st("active_tray_id").state
             : "Loaded");
       parts.push(

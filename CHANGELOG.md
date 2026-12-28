@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-28
+
+### Fixed
+
+- The active filament slot was one too low (a print from A2 showed A1 as loaded): Canvas tray ids count from 0.
+- With no tray id reported, the active slot is only guessed from the colour when a single slot has that colour.
+
 ## [1.2.0] - 2026-12-21
 
 ### Added
@@ -83,7 +90,8 @@ First tagged release.
 - Test suite covering entity resolution and jsdom rendering, and a Playwright
   tool that regenerates the README screenshots from the shipped card.
 
-[Unreleased]: https://github.com/nict41/HACS-Elegoo-Card/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/nict41/HACS-Elegoo-Card/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/nict41/HACS-Elegoo-Card/releases/tag/v1.2.1
 [1.2.0]: https://github.com/nict41/HACS-Elegoo-Card/releases/tag/v1.2.0
 [1.1.2]: https://github.com/nict41/HACS-Elegoo-Card/releases/tag/v1.1.2
 [1.1.1]: https://github.com/nict41/HACS-Elegoo-Card/releases/tag/v1.1.1
