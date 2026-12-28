@@ -15,7 +15,9 @@ print progress, filament slots and controls in a single card.
 
 > This repository is a **frontend plugin only**. It does not contain, bundle or
 > replace the integration. Install [danielcherubini/elegoo-homeassistant][integration]
-> first; this card just renders the entities that integration creates.
+> first; this card just renders the entities that integration creates. It also
+> works with [this author's fork][fork], which adds the spool levels described
+> under [Spool levels](#spool-levels).
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/nict41/HACS-Elegoo-Card/main/docs/images/card-printing-dark.png" alt="The card while printing, dark theme" width="340">
@@ -43,6 +45,8 @@ print progress, filament slots and controls in a single card.
   targets, current print speed and fan speeds.
 - **Filament** — the active filament colour, plus a swatch + name chip for each
   populated Canvas (AMS) slot A1–A4, with the loaded slot highlighted.
+- **Spool levels** — grams left on each Canvas spool, when the integration
+  provides them. See [Spool levels](#spool-levels).
 - **Controls** — pause / resume / stop, homing, speed preset dropdown, fan
   toggles and speed sliders, chamber light, and nozzle/bed target temperature
   inputs.
@@ -54,7 +58,7 @@ print progress, filament slots and controls in a single card.
   its entity actually exists and is available — nothing is assumed.
 - **Theme-aware** — built entirely on Home Assistant's CSS custom properties, so
   it follows your light/dark theme.
-- **No dependencies.** One ~59 KB plain-JavaScript file. Nothing to build.
+- **No dependencies.** One plain-JavaScript file (about 85 KB). Nothing to build.
 
 ## Installation
 
@@ -130,6 +134,24 @@ rather than carrying on in the background.
 `camera_live: false` swaps the MJPEG stream for periodic still snapshots, which
 is lighter again.
 
+### Spool levels
+
+With the [integration fork][fork] at 2.12.3.5 or newer, each Canvas slot chip
+also shows the filament left on its spool: the grams, and a level bar along the
+bottom edge.
+
+| Shown | Meaning |
+| --- | --- |
+| Amber | Under 200 g left |
+| Red | Under 75 g left |
+| Dashed, "not set" | The spool's amount is not known yet |
+
+Tap a chip to open its remaining-filament sensor. The *Loaded* chip shows the
+grams left on the active spool. Without these sensors, the chips show only
+colour and name. The figures are estimates; the fork's
+[spool tracking guide][spool-docs] explains how they are worked out and how to
+set a spool from its weight.
+
 ### Confirmations
 
 By default the card asks before anything that could wreck a running print:
@@ -196,7 +218,7 @@ falls back to steps 2–3. Both paths are covered by the test suite.
 
 ### Recognised keys
 
-Built against **elegoo_printer v2.12.2**. Not every printer exposes every key.
+Built against **elegoo_printer v2.12.2**, plus the spool sensors from the fork. Not every printer exposes every key.
 
 | Area          | Keys                                                                                                                        |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -206,7 +228,7 @@ Built against **elegoo_printer v2.12.2**. Not every printer exposes every key.
 | Fans / speed  | `model_fan_speed`, `aux_fan_speed`, `box_fan_speed`, `print_speed_pct`                                                        |
 | Connectivity  | `sdcp_status`, `ams_connected`, `video_stream_connected`, `video_stream_max`                                                                                                |
 | Media         | `cover_image`, `chamber_camera`                                                                                               |
-| Filament      | `active_filament_color`, `active_tray_id`, `a1..a4_color`, `a1..a4_name`, `a1..a4_attributes`                                  |
+| Filament      | `active_filament_color`, `active_tray_id`, `a1..a4_color`, `a1..a4_name`, `a1..a4_attributes`, `a1..a4_remaining` (fork only)  |
 | Controls      | `second_light`, `print_speed`, `target_nozzle_temp`, `target_bed_temp`, `pause_print`, `resume_print`, `stop_print`, `home_all`, `home_x`, `home_y`, `home_z`, `model_fan`, `auxiliary_fan`, `box_fan` |
 
 ## Troubleshooting
@@ -282,5 +304,7 @@ The logo and artwork in this repository are original to this project.
 [MIT](LICENSE)
 
 [integration]: https://github.com/danielcherubini/elegoo-homeassistant
+[fork]: https://github.com/nict41/HACS-elegoo-integration
+[spool-docs]: https://github.com/nict41/HACS-elegoo-integration/blob/main/docs/SPOOL_TRACKING.md
 [issues]: https://github.com/nict41/HACS-Elegoo-Card/issues
 [release-url]: https://github.com/nict41/HACS-Elegoo-Card/releases
