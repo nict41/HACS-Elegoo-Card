@@ -1,23 +1,24 @@
+# Elegoo Printer Card
+
 <p align="center">
-  <img src="https://raw.githubusercontent.com/nict41/HACS-Elegoo-Card/main/assets/banner.png" alt="Elegoo Printer Card" width="820">
+  <img src="https://raw.githubusercontent.com/nict41/HACS-Elegoo-Card/main/assets/banner.png" alt="" width="820">
 </p>
 
 <p align="center">
   <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS custom repository"></a>
   <a href="https://github.com/nict41/HACS-Elegoo-Card/releases"><img src="https://img.shields.io/github/v/release/nict41/HACS-Elegoo-Card" alt="Latest release"></a>
   <a href="https://github.com/nict41/HACS-Elegoo-Card/actions/workflows/validate.yml"><img src="https://github.com/nict41/HACS-Elegoo-Card/actions/workflows/validate.yml/badge.svg" alt="Validate"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/nict41/HACS-Elegoo-Card" alt="MIT licence"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/nict41/HACS-Elegoo-Card" alt="MIT License"></a>
 </p>
 
 A Lovelace card for 3D printers exposed by the
 [**elegoo_printer**][integration] Home Assistant integration — status, camera,
 print progress, filament slots and controls in a single card.
 
-> This repository is a **frontend plugin only**. It does not contain, bundle or
-> replace the integration. Install [danielcherubini/elegoo-homeassistant][integration]
-> first; this card just renders the entities that integration creates. It also
-> works with [this author's fork][fork], which adds the spool levels described
-> under [Spool levels](#spool-levels).
+> [!IMPORTANT]
+> This is only the card. Install the integration first: either
+> [danielcherubini/elegoo-homeassistant][integration], or [the nict41 fork][fork] of it,
+> which adds the [spool levels](#spool-levels).
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/nict41/HACS-Elegoo-Card/main/docs/images/card-printing-dark.png" alt="The card while printing, dark theme" width="340">
@@ -28,8 +29,6 @@ print progress, filament slots and controls in a single card.
   <em>Printing (dark theme) and idle (light theme). Sample data; the media area
   shows placeholder artwork rather than a real camera feed.</em>
 </p>
-
----
 
 ## Features
 
@@ -59,6 +58,11 @@ print progress, filament slots and controls in a single card.
 - **Theme-aware** — built entirely on Home Assistant's CSS custom properties, so
   it follows your light/dark theme.
 - **No dependencies.** One plain-JavaScript file (about 85 KB). Nothing to build.
+
+## Requirements
+
+- Home Assistant with the [Elegoo Printer integration][integration] or [the nict41 fork][fork]
+- A printer set up in it
 
 ## Installation
 
@@ -128,8 +132,7 @@ show_camera: always     # always prefer the camera over the cover image
 ```
 
 With `never`, pressing *Show camera* starts the stream and *Hide camera* stops
-it — the card clears the image source, so the connection really does close
-rather than carrying on in the background.
+it, and the connection really does close.
 
 `camera_live: false` swaps the MJPEG stream for periodic still snapshots, which
 is lighter again.
@@ -158,13 +161,17 @@ By default the card asks before anything that could wreck a running print:
 `pause_print`, `resume_print`, `stop_print` and the four homing buttons. Cancel
 is focused when the dialog opens, so a stray Enter dismisses it.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/nict41/HACS-Elegoo-Card/main/docs/images/card-confirm-dark.png" alt="The card asking for confirmation before stopping a print" width="300">
+</p>
+
 ```yaml
 confirm_actions: false                        # never ask
 confirm_actions: [stop_print]                 # only ask before stopping
 confirm_actions: [stop_print, target_nozzle_temp, print_speed]
 ```
 
-Any key from the table below can be listed, including the fans, the chamber
+Any [control key](docs/entities.md#recognised-keys) can be listed, including the fans, the chamber
 light and the speed and temperature inputs. Cancelling an input puts it back to
 the printer's actual value.
 
@@ -193,43 +200,8 @@ entities:
   chamber_camera: camera.workshop_cam
 ```
 
-The key names are the integration's own keys — see the table below.
-
-## How entities are found
-
-Entities from this integration are per-device with `has_entity_name`, so their
-entity IDs depend on the name **you** gave the printer during setup. The card
-therefore never matches on a hardcoded entity ID. It scopes every lookup to the
-configured device and identifies each entity by, in order of preference:
-
-1. its registry **`unique_id`**, which the integration builds as
-   `f"{machine_id}_{key}"` — rename-proof, but readable only by admin users;
-2. its **`translation_key`**, set on the enum sensors;
-3. its **entity ID suffix**, matched against the key and against the key's known
-   display-name slug (the two often differ — key `nozzle_temp` is named
-   "Nozzle Temperature", key `box_fan` is named "Enclosure Fan").
-
-Matches are scoped by domain and resolved longest-token-first, so near-collisions
-like `sensor.*_bed_temperature` vs `number.*_target_bed_temp`, and
-`sensor.*_print_speed` vs `select.*_print_speed`, land on the right entity.
-
-If you are signed in as a non-admin user, step 1 is unavailable and the card
-falls back to steps 2–3. Both paths are covered by the test suite.
-
-### Recognised keys
-
-Built against **elegoo_printer v2.12.2**, plus the spool sensors from the fork. Not every printer exposes every key.
-
-| Area          | Keys                                                                                                                        |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Status        | `current_status`, `print_status`, `print_error`, `current_print_error_status_reason`                                          |
-| Job           | `filename`, `percent_complete`, `current_layer`, `total_layers`, `remaining_layers`, `current_ticks`, `total_ticks`, `ticks_remaining`, `begin_time`, `end_time` |
-| Temperatures  | `nozzle_temp`, `bed_temp`, `temp_of_box`, `temp_of_uvled`, `vat_temp`, `vat_temp_target`                                      |
-| Fans / speed  | `model_fan_speed`, `aux_fan_speed`, `box_fan_speed`, `print_speed_pct`                                                        |
-| Connectivity  | `sdcp_status`, `ams_connected`, `video_stream_connected`, `video_stream_max`                                                                                                |
-| Media         | `cover_image`, `chamber_camera`                                                                                               |
-| Filament      | `active_filament_color`, `active_tray_id`, `a1..a4_color`, `a1..a4_name`, `a1..a4_attributes`, `a1..a4_remaining` (fork only)  |
-| Controls      | `second_light`, `print_speed`, `target_nozzle_temp`, `target_bed_temp`, `pause_print`, `resume_print`, `stop_print`, `home_all`, `home_x`, `home_y`, `home_z`, `model_fan`, `auxiliary_fan`, `box_fan` |
+The key names are the integration's own, listed under
+[Recognised keys](docs/entities.md#recognised-keys).
 
 ## Troubleshooting
 
@@ -258,36 +230,16 @@ retries when the proxy token next rotates.
 **Something resolved to the wrong entity.** Pin it with an `entities` override
 and please [open an issue][issues] so the lookup table can be fixed.
 
-## Development
+## Documentation
 
-```bash
-npm install   # only needed for the jsdom-based render tests
-npm test
-```
+- [How entities are found](docs/entities.md), with every key the card knows
+- [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md): development, tests and releases
 
-`dist/elegoo-printer-card.js` is hand-authored and shipped as-is — there is no
-build step, so edit it directly. `test/resolution.test.js` runs without any
-dependencies and covers the entity lookup against a simulated registry for both
-admin and non-admin users; `test/render.test.js` renders the card in jsdom
-across idle / printing / paused / error / offline / resin / all-unavailable
-scenarios and asserts the service calls each control fires.
+## Support
 
-If a future integration release renames or adds entity keys, the one place to
-update is `KEY_DEFS` at the top of `dist/elegoo-printer-card.js`. See
-[CONTRIBUTING.md](CONTRIBUTING.md).
-
-The README screenshots are generated from the real card rather than mocked up:
-
-```bash
-npm install -D playwright
-npm run screenshots
-```
-
-## Screenshots
-
-| Printing (dark) | Idle (light) | Confirmation |
-| --- | --- | --- |
-| <img src="https://raw.githubusercontent.com/nict41/HACS-Elegoo-Card/main/docs/images/card-printing-dark.png" alt="Printing, dark theme" width="230"> | <img src="https://raw.githubusercontent.com/nict41/HACS-Elegoo-Card/main/docs/images/card-idle-light.png" alt="Idle, light theme" width="230"> | <img src="https://raw.githubusercontent.com/nict41/HACS-Elegoo-Card/main/docs/images/card-confirm-dark.png" alt="Stop confirmation dialog" width="230"> |
+Found a bug or have an idea? [Open an issue][issues]. For problems with the
+integration rather than the card, use the integration's own issue tracker.
 
 ## Credits
 
