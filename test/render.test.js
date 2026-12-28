@@ -59,7 +59,7 @@ function makeHass(scenario) {
   add(`fan.${P}_model_fan`, "model_fan", "on", { percentage: 100, percentage_step: 1 });
   add(`fan.${P}_enclosure_fan`, "box_fan", "off", { percentage: 0, percentage_step: 1 });
   add(`sensor.${P}_active_filament_color`, "active_filament_color", "#FF6600");
-  add(`sensor.${P}_active_tray_id`, "active_tray_id", "2");
+  add(`sensor.${P}_active_tray_id`, "active_tray_id", "01"); // 0-based: "01" is A2
   const colors = ["#1B5E20", "#FF6600", "#0D47A1", "#B71C1C"];
   const names = ["Elegoo PLA Green", "Sunlu PETG Orange", "Elegoo PLA Blue", "Generic ABS Red"];
   for (let i = 1; i <= 4; i++) {
@@ -451,6 +451,30 @@ console.log("\n--- reported regressions ---");
   card.hass = { ...hass };
   ok("cover: unchanged image reuses the same element", card.shadowRoot.querySelector(".media img") === before);
   card.remove();
+}
+{
+  // Printing from A2 with several black spools showed A1 as loaded: Canvas tray
+  // ids count from 0, and matching by colour cannot tell equal spools apart.
+  const activeSlots = (trayId, color) => {
+    const { hass } = makeHass("printing");
+    const set = (key, state) => { hass.states[`sensor.${P}_${key}`] = { ...hass.states[`sensor.${P}_${key}`], state }; };
+    set("a1_color", "#FFF242");
+    for (const i of [2, 3, 4]) set(`a${i}_color`, "#000000");
+    set("active_filament_color", color);
+    set("active_tray_id", trayId);
+    const card = dom.window.document.createElement("elegoo-printer-card");
+    card.setConfig({ type: "custom:elegoo-printer-card", device_id: DEV });
+    dom.window.document.body.appendChild(card);
+    card.hass = hass;
+    const slots = Array.from(card.shadowRoot.querySelectorAll('.chip[data-active="true"]')).slice(1).map((c) => c.textContent.slice(0, 2)).join();
+    card.remove();
+    return slots;
+  };
+  for (const [id, slot] of [["00", "A1"], ["01", "A2"], ["02", "A3"], ["03", "A4"]]) {
+    ok(`active slot: tray ${id} is ${slot}`, activeSlots(id, "#000000") === slot, activeSlots(id, "#000000"));
+  }
+  ok("active slot: no id, one slot of that colour", activeSlots("unknown", "#FFF242") === "A1", activeSlots("unknown", "#FFF242"));
+  ok("active slot: no id, several slots of that colour", activeSlots("unknown", "#000000") === "", activeSlots("unknown", "#000000"));
 }
 
 {

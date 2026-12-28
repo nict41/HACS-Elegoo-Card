@@ -70,7 +70,7 @@ export function buildHass(scenario, media = {}) {
   add(`fan.${P}_enclosure_fan`, "box_fan", "off", { percentage: 0, percentage_step: 1 });
 
   add(`sensor.${P}_active_filament_color`, "active_filament_color", "#E5533D");
-  add(`sensor.${P}_active_tray_id`, "active_tray_id", "2");
+  add(`sensor.${P}_active_tray_id`, "active_tray_id", "01"); // 0-based: "01" is A2
   const colors = ["#2E7D32", "#E5533D", "#1565C0", "#ECEFF1"];
   const names = ["Elegoo PLA+ Green", "Elegoo PLA+ Red", "Sunlu PETG Blue", "Elegoo PLA White"];
   const types = ["PLA", "PLA", "PETG", "PLA"];
