@@ -1,7 +1,10 @@
 blank_issues_enabled: false
 contact_links:
-  - name: elegoo_printer integration issues
+  - name: Problem with the original elegoo_printer integration
     url: https://github.com/danielcherubini/elegoo-homeassistant/issues
     about: >-
-      Missing, wrong or unavailable entities are almost always the integration,
-      not this card. Please report those upstream.
+      Missing, wrong or unavailable entities usually come from the integration,
+      not this card.
+  - name: Problem with the nict41 fork of the integration
+    url: https://github.com/nict41/HACS-elegoo-integration/issues
+    about: Report spool levels and other fork features here.
