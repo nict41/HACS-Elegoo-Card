@@ -61,7 +61,7 @@ print progress, filament slots and controls in a single card.
 
 ## Requirements
 
-- Home Assistant with the [Elegoo Printer integration][integration] or [the nict41 fork][fork]
+- Home Assistant 2024.8 or later, with the [Elegoo Printer integration][integration] or [the nict41 fork][fork]
 - A printer set up in it
 
 ## Installation
