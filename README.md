@@ -59,6 +59,16 @@ print progress, filament slots and controls in a single card.
   it follows your light/dark theme.
 - **No dependencies.** One plain-JavaScript file (about 85 KB). Nothing to build.
 
+## Contents
+
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Troubleshooting](#troubleshooting)
+- [Updating and removing](#updating-and-removing)
+- [Documentation](#documentation)
+- [Support](#support)
+
 ## Requirements
 
 - Home Assistant 2024.8 or later, with the [Elegoo Printer integration][integration] or [the nict41 fork][fork]
@@ -115,10 +125,10 @@ You can find the `device_id` in the URL of the device's page under
 | `show_details`  | boolean | `true`              | Show the temperature / speed / fan grid.                                 |
 | `show_filament` | boolean | `true`              | Show the filament and Canvas slot chips.                                 |
 | `show_controls` | boolean | `true`              | Show the controls section.                                               |
-| `show_camera`   | string  | `never`             | When to show the chamber camera: `never`, `printing` or `always`. See below. |
+| `show_camera`   | string  | `never`             | When to show the chamber camera: `never`, `printing` or `always`. See [The camera](#the-camera). |
 | `camera_live`   | boolean | `true`              | Use the live MJPEG stream. Set `false` for lighter periodic snapshots.    |
-| `confirm_actions` | boolean or list | `true`    | Confirm before print-affecting actions. See below.                       |
-| `entities`      | map     | –                   | Per-entity overrides — see below.                                        |
+| `confirm_actions` | boolean or list | `true`    | Confirm before print-affecting actions. See [Confirmations](#confirmations).                       |
+| `entities`      | map     | –                   | Per-entity overrides. See [Overriding individual entities](#overriding-individual-entities).                                        |
 
 ### The camera
 
@@ -148,6 +158,9 @@ bottom edge.
 | Amber | Under 200 g left |
 | Red | Under 75 g left |
 | Dashed, "not set" | The spool's amount is not known yet |
+
+On a Centauri Carbon, the levels go down only if the integration also has a G-code
+proxy; the spool tracking guide below explains why.
 
 Tap a chip to open its remaining-filament sensor. The *Loaded* chip shows the
 grams left on the active spool. Without these sensors, the chips show only
@@ -212,7 +225,8 @@ has no configured printers. Check **Settings → Devices & services**.
 model, or it is currently `unavailable`. The pause/resume/stop buttons are gated
 by the integration itself; the card disables them rather than guessing when they
 apply. Resin printers have no nozzle/bed, V1/MQTT printers have no homing
-buttons, and the Canvas slots only exist on CC2 printers with an AMS.
+buttons, and the Canvas slots exist only on a Centauri Carbon 2, or on a Centauri
+Carbon with **Canvas/AMS installed** turned on in the integration's options.
 
 **Pressing *Show camera* reports "Camera unavailable".** The printer allows
 only a limited number of simultaneous video viewers. If the card says it is
