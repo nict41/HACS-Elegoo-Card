@@ -230,6 +230,14 @@ retries when the proxy token next rotates.
 **Something resolved to the wrong entity.** Pin it with an `entities` override
 and please [open an issue][issues] so the lookup table can be fixed.
 
+## Updating and removing
+
+HACS shows new versions under **Settings**. After an update, reload your browser.
+
+To remove the card, delete it from your dashboards first, then open **Elegoo Printer Card** in HACS
+and choose **⋮ → Remove**. If you installed it by hand, delete the file and its
+resource instead.
+
 ## Documentation
 
 - [How entities are found](docs/entities.md), with every key the card knows
