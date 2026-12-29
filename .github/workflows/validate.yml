@@ -16,12 +16,6 @@ jobs:
         uses: hacs/action@main
         with:
           category: plugin
-          # The topics check needs GitHub repository topics, which are a
-          # repository setting rather than anything in this tree. Ignored so
-          # the other seven checks stay meaningful and green; remove this line
-          # once topics are set, which is required before submitting to the
-          # HACS default store.
-          ignore: topics
 
   tests:
     name: Tests

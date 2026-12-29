@@ -22,6 +22,8 @@ falls back to steps 2–3. Both paths are covered by the test suite.
 ## Recognised keys
 
 Built against **elegoo_printer v2.12.2**, plus the spool sensors from the fork. Not every printer exposes every key.
+Any of these can be pinned under [`entities`](../README.md#overriding-individual-entities), and
+any key in the **Controls** row can be listed in [`confirm_actions`](../README.md#confirmations).
 
 | Area          | Keys                                                                                                                        |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------- |

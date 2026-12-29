@@ -60,3 +60,12 @@ node tools/screenshot.mjs
 - Use Home Assistant CSS custom properties rather than fixed colours, so the card
   follows the user's theme.
 - Every entity lookup must tolerate the entity being missing or `unavailable`.
+
+## Releasing
+
+1. Set the new version in `CARD_VERSION` at the top of `dist/elegoo-printer-card.js` and in
+   `package.json`.
+2. In `CHANGELOG.md`, move the **Unreleased** entries to a heading for the new version.
+3. Merge that to `main` through a pull request.
+4. Push the tag `vX.Y.Z` on `main`. The release workflow runs the tests, checks that the tag
+   matches `CARD_VERSION`, and publishes the release with the changelog section as its notes.
